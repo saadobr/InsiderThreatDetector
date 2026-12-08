@@ -11,7 +11,7 @@ public class AlertLogger {
     public static void logAlert(String employeeId, String severity, String message) {
         String timestamp = LocalDateTime.now().format(FORMATTER);
         
-        // Affichage stylisé type SOC / Cybersécurité
+        
         System.out.println("[" + timestamp + "] [" + severity.toUpperCase() + "] [EMP:" + employeeId + "] " + message);
     }
 }

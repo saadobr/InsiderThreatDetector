@@ -21,7 +21,6 @@ public class Main {
         boolean running = true;
         System.out.println("==================================================");
         System.out.println("   BIENVENUE SUR L'OUTIL INSIDER THREAT DETECTOR  ");
-        System.out.println("   [Module Cyber & Core - Saad]                  ");
         System.out.println("==================================================");
 
         while (running) {

@@ -4,8 +4,8 @@ import java.time.LocalDateTime;
 
 public class UserActivity {
     private String employeeId;
-    private String actionType; // Ex: LOGIN, FILE_COPY, SENSITIVE_ACCESS
-    private double dataVolumeMb; // Volume de données en Mo
+    private String actionType; 
+    private double dataVolumeMb; 
     private LocalDateTime timestamp;
 
     // Constructeur
