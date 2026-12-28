@@ -8,6 +8,8 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 
 public class AlertLogger {
@@ -15,11 +17,15 @@ public class AlertLogger {
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final Path DEFAULT_LOG_FILE = Paths.get("logs", "alerts.log");
 
+    public static Path getDefaultLogFile() {
+        return DEFAULT_LOG_FILE;
+    }
+
     public static String formatAlert(String employeeId, String severity, String message) {
         String timestamp = LocalDateTime.now().format(FORMATTER);
         String safeEmp = normalizeField(employeeId, "UNKNOWN");
         String safeSeverity = normalizeField(severity, "INFO").toUpperCase();
-        String safeMessage = Objects.toString(message, "").trim();
+        String safeMessage = sanitizeLineBreaks(Objects.toString(message, "")).trim();
 
         return "[" + timestamp + "] [" + safeSeverity + "] [EMP:" + safeEmp + "] " + safeMessage;
     }
@@ -40,6 +46,26 @@ public class AlertLogger {
         String formatted = formatAlert(employeeId, severity, message);
         System.out.println(formatted);
         appendToFile(logFile, formatted);
+    }
+
+    public static List<String> readRecentAlerts(int limit) {
+        return readRecentAlerts(DEFAULT_LOG_FILE, limit);
+    }
+
+    public static List<String> readRecentAlerts(Path logFile, int limit) {
+        if (limit <= 0 || logFile == null || !Files.exists(logFile)) {
+            return Collections.emptyList();
+        }
+        try {
+            List<String> nonBlankLines = Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+                    .filter(line -> line != null && !line.isBlank())
+                    .toList();
+            int fromIndex = Math.max(0, nonBlankLines.size() - limit);
+            return List.copyOf(nonBlankLines.subList(fromIndex, nonBlankLines.size()));
+        } catch (IOException ex) {
+            System.err.println("[WARN] Impossible de lire le fichier de log (" + logFile + "): " + ex.getMessage());
+            return Collections.emptyList();
+        }
     }
 
     private static void appendToFile(Path logFile, String line) {
@@ -67,7 +93,11 @@ public class AlertLogger {
         if (value == null) {
             return fallback;
         }
-        String trimmed = value.trim();
-        return trimmed.isEmpty() ? fallback : trimmed;
+        String sanitized = sanitizeLineBreaks(value).trim();
+        return sanitized.isEmpty() ? fallback : sanitized;
+    }
+
+    private static String sanitizeLineBreaks(String value) {
+        return value.replace('\r', ' ').replace('\n', ' ');
     }
 }
