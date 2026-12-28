@@ -1,7 +1,19 @@
+# Sorties de compilation
 bin/
-data/*.db
-.settings/
+out/
+classes/
+
+# Fichiers IDE (IntelliJ IDEA & Eclipse)
 .idea/
 *.iml
+.settings/
+.project
+.classpath
+
+# Données et journaux générés à l'exécution
+data/*.db
 logs/
 
+# Fichiers système
+.DS_Store
+Thumbs.db
