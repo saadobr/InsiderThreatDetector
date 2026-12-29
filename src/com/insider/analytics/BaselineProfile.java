@@ -3,6 +3,7 @@ package com.insider.analytics;
 import com.insider.model.UserActivity;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class BaselineProfile {
     private static final double MIN_STD_DEV = 1e-4;
@@ -104,6 +105,7 @@ public class BaselineProfile {
     @Override
     public String toString() {
         return String.format(
+            Locale.US,
             "BaselineProfile[user=%s, n=%d, volMean=%.2fMB, volVar=%.2f, volStd=%.2f, hourMean=%.2fh, hourVar=%.2f, hourStd=%.2f]",
             employeeId, sampleSize, meanVolume, varianceVolume, stdDevVolume, meanHour, varianceHour, stdDevHour
         );

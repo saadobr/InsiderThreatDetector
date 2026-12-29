@@ -18,17 +18,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class DesktopApp extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-    private final DatabaseManager dbManager = new DatabaseManager();
-    private final List<UserActivity> activities = new ArrayList<>();
-    private final DeviationAnalyzer analyzer = new DeviationAnalyzer();
-    private final AlertLogger logger = new AlertLogger();
+    private final transient DatabaseManager dbManager = new DatabaseManager();
+    private final transient List<UserActivity> activities = new ArrayList<>();
+    private final transient DeviationAnalyzer analyzer = new DeviationAnalyzer();
+    private final transient AlertLogger logger = new AlertLogger();
 
     private final DefaultTableModel tableModel;
     private final JTable activityTable;
@@ -304,9 +302,8 @@ public class DesktopApp extends JFrame {
         }
 
         // 2. Volume Z-score contribution (0 - 40 pts)
-        String summary = profile.toString();
-        double volMean = extractMetric(summary, "volMean");
-        double volStd = extractMetric(summary, "volStd");
+        double volMean = profile.getMeanVolume();
+        double volStd = profile.getStdDevVolume();
         if (volStd > 0.01) {
             double zVol = Math.max(0.0, (act.getDataVolumeMb() - volMean) / volStd);
             score += Math.min(40.0, zVol * 15.0);
@@ -316,8 +313,8 @@ public class DesktopApp extends JFrame {
 
         // 3. Hour deviation + off-hours penalty (0 - 25 pts)
         int hour = act.getTimestamp().getHour();
-        double hourMean = extractMetric(summary, "hourMean");
-        double hourStd = extractMetric(summary, "hourStd");
+        double hourMean = profile.getMeanHour();
+        double hourStd = profile.getStdDevHour();
         if (hourStd > 0.01) {
             double zHour = Math.abs(hour - hourMean) / hourStd;
             score += Math.min(15.0, zHour * 6.0);
@@ -327,18 +324,6 @@ public class DesktopApp extends JFrame {
         }
 
         return (int) Math.min(100, Math.round(score));
-    }
-
-    private double extractMetric(String text, String key) {
-        Matcher m = Pattern.compile(key + "=([-0-9.]+)").matcher(text);
-        if (m.find()) {
-            try {
-                return Double.parseDouble(m.group(1));
-            } catch (NumberFormatException ignored) {
-                return 0.0;
-            }
-        }
-        return 0.0;
     }
 
     private void updateRiskIndicator(int score) {
