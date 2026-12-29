@@ -2,6 +2,7 @@ package com.insider.analytics;
 
 import com.insider.logging.AlertLogger;
 import com.insider.model.UserActivity;
+import java.util.Locale;
 
 public class DeviationAnalyzer {
     private static final double HIGH_Z_THRESHOLD = 2.5;
@@ -26,11 +27,12 @@ public class DeviationAnalyzer {
         double volumeZScore = (volume - baseline.getMeanVolume()) / baseline.getStdDevVolume();
         double hourZScore = Math.abs(hour - baseline.getMeanHour()) / baseline.getStdDevHour();
 
-        boolean isSensitiveFolder = "SENSITIVE_FOLDER_ACCESS".equalsIgnoreCase(action);
-        boolean isOffHours = (hour < 6 || hour >= 22);
+        boolean isSensitiveFolder = activity.isSensitiveAction() || "SENSITIVE_FOLDER_ACCESS".equalsIgnoreCase(action);
+        boolean isOffHours = activity.isOffHours();
 
         if (volumeZScore > HIGH_Z_THRESHOLD && (isSensitiveFolder || isOffHours)) {
             AlertLogger.logAlert(empId, "CRITICAL", String.format(
+                Locale.US,
                 "Exfiltration potentielle : %.2f Mo (Z=%.2f) lors de %s à %02dh",
                 volume, volumeZScore, action, hour
             ));
@@ -39,6 +41,7 @@ public class DeviationAnalyzer {
 
         if (volumeZScore > HIGH_Z_THRESHOLD) {
             AlertLogger.logAlert(empId, "HIGH", String.format(
+                Locale.US,
                 "Pic critique de volume : %.2f Mo contre moyenne %.2f Mo (Z=%.2f)",
                 volume, baseline.getMeanVolume(), volumeZScore
             ));
@@ -47,6 +50,7 @@ public class DeviationAnalyzer {
 
         if (volumeZScore > MEDIUM_Z_THRESHOLD || (isOffHours && hourZScore > MEDIUM_Z_THRESHOLD)) {
             AlertLogger.logAlert(empId, "MEDIUM", String.format(
+                Locale.US,
                 "Écart comportemental sur %s à %02dh (volZ=%.2f, hourZ=%.2f)",
                 action, hour, volumeZScore, hourZScore
             ));
@@ -55,6 +59,7 @@ public class DeviationAnalyzer {
 
         if (isSensitiveFolder) {
             AlertLogger.logAlert(empId, "LOW", String.format(
+                Locale.US,
                 "Accès à un dossier sensible à %02dh (volume %.2f Mo)",
                 hour, volume
             ));
