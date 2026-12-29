@@ -18,8 +18,8 @@ Application Java de détection de menaces internes (*Insider Threat Detection*) 
 
 | Auteur | Compte Git | Packages & Classes |
 | :--- | :--- | :--- |
-| **Saad** | `saadobr` | `com.insider.model.UserActivity`, `com.insider.logging.AlertLogger`, `com.insider.cli.Main` |
-| **Houssam** | `Houssam Mirafi` | `com.insider.db.DatabaseManager`, `com.insider.analytics.BaselineProfile`, `com.insider.analytics.DeviationAnalyzer`, `com.insider.ui.DesktopApp` |
+| **Saad** | `saadobr` | `com.insider.model.UserActivity`, `com.insider.logging.AlertLogger`, `com.insider.cli.Main`, `com.insider.ui.DesktopApp` |
+| **Houssam** | `houssammirafi11-glitch` | `com.insider.db.DatabaseManager`, `com.insider.analytics.BaselineProfile`, `com.insider.analytics.DeviationAnalyzer` |
 
 ---
 
