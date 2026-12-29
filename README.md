@@ -8,6 +8,12 @@ Application Java de détection de menaces internes (*Insider Threat Detection*) 
 
 ---
 
+## Aperçu de l'interface graphique
+
+![Interface SOC DesktopApp](docs/desktop-ui.png)
+
+---
+
 ## Répartition du projet
 
 | Auteur | Compte Git | Packages & Classes |
@@ -21,6 +27,8 @@ Application Java de détection de menaces internes (*Insider Threat Detection*) 
 
 ```text
 InsiderThreatDetector/
+├── docs/
+│   └── desktop-ui.png
 ├── lib/
 │   └── sqlite-jdbc-3.54.1.0.jar
 ├── samples/
