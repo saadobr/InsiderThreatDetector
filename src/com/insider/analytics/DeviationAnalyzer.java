@@ -18,7 +18,7 @@ public class DeviationAnalyzer {
         double volume = activity.getDataVolumeMb();
 
         if (baseline == null || baseline.getSampleSize() == 0) {
-            logger.logAlert("MEDIUM", empId,
+            AlertLogger.logAlert(empId, "MEDIUM",
                 "Aucune baseline disponible pour l'employé. Activité non vérifiée : " + action + " à " + hour + "h");
             return true;
         }
@@ -30,7 +30,7 @@ public class DeviationAnalyzer {
         boolean isOffHours = (hour < 6 || hour >= 22);
 
         if (volumeZScore > HIGH_Z_THRESHOLD && (isSensitiveFolder || isOffHours)) {
-            logger.logAlert("CRITICAL", empId, String.format(
+            AlertLogger.logAlert(empId, "CRITICAL", String.format(
                 "Exfiltration potentielle : %.2f Mo (Z=%.2f) lors de %s à %02dh",
                 volume, volumeZScore, action, hour
             ));
@@ -38,7 +38,7 @@ public class DeviationAnalyzer {
         }
 
         if (volumeZScore > HIGH_Z_THRESHOLD) {
-            logger.logAlert("HIGH", empId, String.format(
+            AlertLogger.logAlert(empId, "HIGH", String.format(
                 "Pic critique de volume : %.2f Mo contre moyenne %.2f Mo (Z=%.2f)",
                 volume, baseline.getMeanVolume(), volumeZScore
             ));
@@ -46,7 +46,7 @@ public class DeviationAnalyzer {
         }
 
         if (volumeZScore > MEDIUM_Z_THRESHOLD || (isOffHours && hourZScore > MEDIUM_Z_THRESHOLD)) {
-            logger.logAlert("MEDIUM", empId, String.format(
+            AlertLogger.logAlert(empId, "MEDIUM", String.format(
                 "Écart comportemental sur %s à %02dh (volZ=%.2f, hourZ=%.2f)",
                 action, hour, volumeZScore, hourZScore
             ));
@@ -54,7 +54,7 @@ public class DeviationAnalyzer {
         }
 
         if (isSensitiveFolder) {
-            logger.logAlert("LOW", empId, String.format(
+            AlertLogger.logAlert(empId, "LOW", String.format(
                 "Accès à un dossier sensible à %02dh (volume %.2f Mo)",
                 hour, volume
             ));
